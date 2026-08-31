@@ -1,0 +1,2646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f8b6e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AI量化">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico">
+  <title>AI量化决策中心</title>
+  <style>
+    :root {
+      --bg: #f5f6f3;
+      --panel: #ffffff;
+      --text: #171717;
+      --muted: #666a60;
+      --line: #d9ddd3;
+      --accent: #087a5b;
+      --accent-2: #c84b31;
+      --warn: #b77800;
+      --good-bg: #e9f7ef;
+      --bad-bg: #fff0eb;
+      --soft: #eef2ed;
+      --shadow: 0 10px 30px rgba(25, 28, 24, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #087a5b, #c84b31);
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .risk-note {
+      max-width: 390px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: right;
+    }
+
+    main {
+      padding: 22px 0 42px;
+    }
+
+    section {
+      margin-top: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .file-label {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 10px 13px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover,
+    .file-label:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #f9fbf8;
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+
+    label.control {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 9px 10px;
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(8, 122, 91, 0.14);
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status strong {
+      color: var(--text);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .kpi {
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-height: 98px;
+    }
+
+    .kpi small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .kpi span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .live-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .live-panel {
+      padding: 14px;
+    }
+
+    .live-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .live-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f9fbf8;
+    }
+
+    .meta-box small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .meta-box strong {
+      font-size: 18px;
+    }
+
+    .positive {
+      color: var(--accent);
+    }
+
+    .negative {
+      color: var(--accent-2);
+    }
+
+    .chart-panel {
+      padding: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 430px;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f9fbf8;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    td:first-child,
+    th:first-child,
+    td:nth-child(2),
+    th:nth-child(2) {
+      text-align: left;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag.buy {
+      color: #076044;
+      background: var(--good-bg);
+    }
+
+    .tag.watch {
+      color: #7b5300;
+      background: #fff6da;
+    }
+
+    .tag.avoid {
+      color: #9b351d;
+      background: var(--bad-bg);
+    }
+
+    .strategy-notes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .factor-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 14px 0;
+    }
+
+    .factor-pill,
+    .factor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9fbf8;
+      padding: 5px 9px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .factor-pill strong,
+    .factor-chip strong {
+      color: var(--text);
+    }
+
+    .factor-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 180px;
+    }
+
+    .note {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .note strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .empty {
+      padding: 28px 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      padding: 14px;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    :root {
+      --bg: #f7f9fb;
+      --panel: #ffffff;
+      --text: #15171a;
+      --muted: #6d7480;
+      --line: #e3e8ef;
+      --accent: #0f8b6e;
+      --accent-2: #e15c3d;
+      --info: #2f6df6;
+      --soft: #f1f5f9;
+      --shadow: 0 18px 42px rgba(29, 40, 56, 0.08);
+    }
+
+    body {
+      background:
+        linear-gradient(180deg, #eef6f4 0, rgba(247, 249, 251, 0) 300px),
+        var(--bg);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      border-bottom: 1px solid rgba(227, 232, 239, 0.9);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .mark {
+      border-radius: 10px;
+      background: linear-gradient(135deg, #15171a, #0f8b6e);
+      box-shadow: 0 10px 24px rgba(15, 139, 110, 0.2);
+    }
+
+    .source-badge {
+      border: 1px solid #cce7df;
+      border-radius: 999px;
+      background: #edf9f5;
+      color: #087258;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .app-main {
+      padding-top: 18px;
+    }
+
+    .command-center {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      padding: 22px;
+      overflow: hidden;
+      border-color: #dce6ee;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--info);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .command-center h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    .command-copy {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 12px 24px rgba(15, 139, 110, 0.18);
+    }
+
+    button.secondary {
+      border-color: #d4dde8;
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    button.ghost {
+      border-color: transparent;
+      background: #eef3f7;
+      color: #47505c;
+      font-weight: 700;
+    }
+
+    .status-line {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .market-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .metric-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      padding: 15px;
+      min-height: 104px;
+    }
+
+    .metric-card small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 9px;
+      font-weight: 700;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1.05;
+    }
+
+    .metric-card span {
+      display: block;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .market-brief,
+    .quick-brief {
+      padding: 16px;
+    }
+
+    .summary-card {
+      border: 1px solid #dce6ee;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffffff, #f8fbfd);
+      padding: 15px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .summary-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .summary-card p {
+      margin: 0 0 8px;
+      color: var(--muted);
+    }
+
+    .summary-card ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .brief-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .brief-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fbfd;
+      padding: 12px;
+    }
+
+    .brief-list span {
+      color: var(--muted);
+    }
+
+    .recommendation-panel .table-wrap {
+      max-height: 520px;
+    }
+
+    .padded {
+      padding: 16px 16px 8px;
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-actions button {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .chart-panel {
+      padding: 16px;
+    }
+
+    #kpis {
+      margin: 0 0 12px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .kpi {
+      min-height: 86px;
+      box-shadow: none;
+      background: #f8fbfd;
+    }
+
+    canvas {
+      border-color: #dce6ee;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .compact-split .table-wrap {
+      max-height: 300px;
+    }
+
+    .hidden-config {
+      display: none;
+    }
+
+    .factor-chip {
+      border-color: #d4dde8;
+      background: #eef6f4;
+      color: #51606f;
+    }
+
+    @media (max-width: 980px) {
+      .topbar,
+      .toolbar,
+      .status {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .risk-note {
+        max-width: none;
+        text-align: left;
+      }
+
+      .control-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .split,
+      .live-grid,
+      .strategy-notes,
+      .dashboard-grid,
+      .command-center {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions {
+        justify-content: flex-start;
+      }
+
+      .market-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(100vw - 20px, 1180px);
+      }
+
+      .control-grid,
+      .kpis,
+      .live-meta,
+      .market-cards,
+      #kpis {
+        grid-template-columns: 1fr;
+      }
+
+      .command-center {
+        padding: 18px;
+      }
+
+      .command-center h2 {
+        font-size: 24px;
+      }
+
+      canvas {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">AI</div>
+        <div>
+          <h1>AI量化决策中心</h1>
+          <p class="subtitle">东方财富直连 · 每日五选 · 市场总结 · 策略回测</p>
+        </div>
+      </div>
+      <div class="source-badge">行情源：东方财富公开快照</div>
+    </div>
+  </header>
+
+  <main class="wrap app-main">
+    <section class="panel command-center">
+      <div>
+        <div class="eyebrow">Today Signal</div>
+        <h2>每日推荐与市场温度，一屏看完</h2>
+        <p id="liveStatus" class="command-copy">点击刷新后，系统会直连东方财富获取 A 股快照，自动生成今日 5 只候选、买点卖点和市场总结。</p>
+      </div>
+      <div class="hero-actions">
+        <button id="liveBtn" class="primary">刷新行情 / 生成推荐</button>
+        <button id="runBtn" class="secondary">运行策略回测</button>
+        <button id="autoLiveBtn" class="ghost">开启60秒自动刷新</button>
+      </div>
+      <div id="dataStatus" class="status-line"><strong>等待行情。</strong> 推荐和总结将基于东方财富实时快照生成。</div>
+    </section>
+
+    <section class="market-cards">
+      <div class="metric-card">
+        <small>行情覆盖</small>
+        <strong id="liveCount">-</strong>
+        <span>东方财富快照数量</span>
+      </div>
+      <div class="metric-card">
+        <small>上涨占比</small>
+        <strong id="liveBreadth">-</strong>
+        <span>衡量市场广度</span>
+      </div>
+      <div class="metric-card">
+        <small>市场热度</small>
+        <strong id="marketHeat">-</strong>
+        <span>量价资金综合</span>
+      </div>
+      <div class="metric-card">
+        <small>更新时间</small>
+        <strong id="liveTime">-</strong>
+        <span>本地时间</span>
+      </div>
+    </section>
+
+    <section class="dashboard-grid">
+      <section class="panel market-brief">
+        <div class="panel-head">
+          <h2>每日市场总结</h2>
+          <div class="hint" id="summaryTime">等待实时行情</div>
+        </div>
+        <div id="marketSummary" class="summary-card">
+          <strong>等待生成</strong>
+          <p>刷新行情后，这里会自动总结当天市场强弱、资金偏好、风险点和操作节奏。</p>
+        </div>
+      </section>
+
+      <section class="panel quick-brief">
+        <div class="panel-head">
+          <h2>今日执行建议</h2>
+          <div class="hint">自动风控口径</div>
+        </div>
+        <div class="brief-list">
+          <div><span>推荐数量</span><strong>5只</strong></div>
+          <div><span>选股逻辑</span><strong>AI多因子隐藏评分</strong></div>
+          <div><span>风险处理</span><strong>止盈止损同步给出</strong></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel table-panel recommendation-panel">
+      <div class="panel-head padded">
+        <div>
+          <h2>每日推荐5只</h2>
+          <div class="hint" id="dailyDate">等待实时行情</div>
+        </div>
+        <button id="dailyCsvBtn" class="secondary" disabled>导出今日推荐</button>
+      </div>
+      <div id="dailyTable" class="table-wrap"><div class="empty">暂无实时推荐</div></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2>策略回测</h2>
+          <div class="hint">使用同一套推荐逻辑做历史轮动验证，默认已扣交易成本和滑点。</div>
+        </div>
+        <div class="mini-actions">
+          <button id="signalsBtn" disabled>导出信号</button>
+          <button id="equityBtn" disabled>导出净值</button>
+          <button id="jsonBtn" disabled>导出报告</button>
+        </div>
+      </div>
+      <section id="kpis" class="kpis"></section>
+      <canvas id="equityChart"></canvas>
+    </section>
+
+    <section class="split compact-split">
+      <div class="panel table-panel">
+        <div class="panel-head padded">
+          <h2>回测最新候选</h2>
+          <div class="hint" id="signalDate">等待运行</div>
+        </div>
+        <div id="signalTable" class="table-wrap compact-table"><div class="empty">暂无信号</div></div>
+      </div>
+      <div class="panel table-panel">
+        <div class="panel-head padded">
+          <h2>最近调仓</h2>
+          <div class="hint">含交易成本</div>
+        </div>
+        <div id="tradeTable" class="table-wrap compact-table"><div class="empty">暂无调仓记录</div></div>
+      </div>
+    </section>
+
+    <section class="hidden-config" aria-hidden="true">
+      <input id="fileInput" type="file" accept=".csv,text/csv">
+      <button id="sampleBtn" type="button">加载示例行情</button>
+      <select id="mode"><option value="balanced" selected>AI均衡</option></select>
+      <select id="factorPreset"><option value="alpha13" selected>Alpha-Lab 13因子</option></select>
+      <input id="topK" type="number" value="5">
+      <input id="trainWindow" type="number" value="240">
+      <input id="rebalanceDays" type="number" value="5">
+      <input id="targetVol" type="number" value="16">
+      <input id="maxDrawdown" type="number" value="18">
+      <input id="costBps" type="number" value="12">
+      <input id="slippageBps" type="number" value="6">
+      <input id="minScore" type="number" value="-0.05">
+      <input id="rankBuffer" type="number" value="2">
+      <input id="ridge" type="number" value="4">
+      <input id="modelBlend" type="number" value="55">
+      <input id="sampleEnd" type="date" value="2026-07-03">
+      <div id="factorDate"></div>
+      <div id="factorBreakdownTable"></div>
+      <div id="factorSummary"></div>
+      <div id="factorLibraryTable"></div>
+    </section>
+
+    <section class="panel footer">
+      本工具用于量化研究和交易辅助，不构成投资建议，不自动连接券商下单。每日推荐基于公开行情快照和内置风控模型生成，实盘前请结合自身风险承受能力独立判断。
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      rows: [],
+      fileName: "",
+      result: null,
+      liveRows: [],
+      dailyPicks: [],
+      liveTimer: null
+    };
+
+    const factorDefinitions = [
+      { key: "mom20", label: "20日动量", source: "K线", text: "近20日收益率，捕捉中短线强势。" },
+      { key: "mom60", label: "60日动量", source: "K线", text: "近60日收益率，确认中期趋势。" },
+      { key: "mom120", label: "120日动量", source: "K线", text: "近120日收益率，避免只看短线噪声。" },
+      { key: "rev5", label: "5日反转", source: "K线", text: "近5日涨幅取反，识别短线超跌修复。" },
+      { key: "trend", label: "均线趋势", source: "K线", text: "20/60/120日均线结构，衡量趋势质量。" },
+      { key: "breakout20", label: "20日突破", source: "K线", text: "价格离20日高点越近，突破确认越强。" },
+      { key: "rsiReversal", label: "RSI反转", source: "K线", text: "RSI偏低时给反转加分，偏热时降温。" },
+      { key: "lowVol", label: "低波动", source: "K线", text: "近20日波动越低，组合稳定性越好。" },
+      { key: "volumeSurge", label: "量能放大", source: "K线/实时", text: "成交量相对20日均量放大，确认资金关注。" },
+      { key: "liquidity", label: "流动性", source: "成交额", text: "成交额越充足，滑点和冲击成本越可控。" },
+      { key: "turnoverProxy", label: "换手活跃", source: "换手/成交量", text: "换手或成交量活跃度，过滤冷门标的。" },
+      { key: "valueProxy", label: "估值代理", source: "PB/价格代理", text: "实时用PB，历史无财报时用价格偏离均线代理。" },
+      { key: "capitalFlow", label: "资金量价", source: "主力净流/量价", text: "实时用主力净流入，历史用放量上涨代理。" }
+    ];
+
+    const featureNames = factorDefinitions.map((item) => item.key);
+
+    const factorPresets = {
+      alpha13: {
+        label: "Alpha-Lab 13因子",
+        weights: {
+          mom20: 0.09, mom60: 0.10, mom120: 0.07, rev5: 0.07, trend: 0.10,
+          breakout20: 0.07, rsiReversal: 0.05, lowVol: 0.09, volumeSurge: 0.08,
+          liquidity: 0.09, turnoverProxy: 0.06, valueProxy: 0.06, capitalFlow: 0.07
+        }
+      },
+      momentum: {
+        label: "动量突破",
+        weights: {
+          mom20: 0.16, mom60: 0.17, mom120: 0.11, trend: 0.15, breakout20: 0.12,
+          volumeSurge: 0.10, capitalFlow: 0.08, liquidity: 0.06, lowVol: 0.03, turnoverProxy: 0.02
+        }
+      },
+      reversal: {
+        label: "超跌反转",
+        weights: {
+          rev5: 0.20, rsiReversal: 0.16, valueProxy: 0.12, lowVol: 0.10,
+          liquidity: 0.09, volumeSurge: 0.09, capitalFlow: 0.08, mom20: 0.07,
+          trend: 0.07
+        }
+      },
+      valueQuality: {
+        label: "价值质量",
+        weights: {
+          valueProxy: 0.18, lowVol: 0.13, liquidity: 0.12, trend: 0.11,
+          mom60: 0.11, mom120: 0.09, turnoverProxy: 0.08, capitalFlow: 0.07,
+          mom20: 0.06, rsiReversal: 0.05
+        }
+      },
+      lowVol: {
+        label: "低波防守",
+        weights: {
+          lowVol: 0.23, liquidity: 0.13, valueProxy: 0.12, trend: 0.11,
+          mom60: 0.09, rev5: 0.08, rsiReversal: 0.08, turnoverProxy: 0.07,
+          capitalFlow: 0.05, mom120: 0.04
+        }
+      },
+      capitalFlow: {
+        label: "资金量能",
+        weights: {
+          capitalFlow: 0.18, volumeSurge: 0.16, turnoverProxy: 0.12, liquidity: 0.11,
+          mom20: 0.10, mom60: 0.10, breakout20: 0.08, trend: 0.08,
+          lowVol: 0.04, valueProxy: 0.03
+        }
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function mean(values) {
+      const clean = values.filter(Number.isFinite);
+      if (!clean.length) return 0;
+      return clean.reduce((sum, value) => sum + value, 0) / clean.length;
+    }
+
+    function std(values) {
+      const clean = values.filter(Number.isFinite);
+      if (clean.length < 2) return 0;
+      const avg = mean(clean);
+      const variance = clean.reduce((sum, value) => sum + Math.pow(value - avg, 2), 0) / (clean.length - 1);
+      return Math.sqrt(Math.max(variance, 0));
+    }
+
+    function sumAbsDiff(a, b) {
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      let total = 0;
+      keys.forEach((key) => {
+        total += Math.abs((a[key] || 0) - (b[key] || 0));
+      });
+      return total;
+    }
+
+    function factorLabel(key) {
+      return factorDefinitions.find((item) => item.key === key)?.label || key;
+    }
+
+    function normalizeWeights(weights) {
+      const clean = {};
+      featureNames.forEach((key) => {
+        clean[key] = Math.max(Number(weights[key]) || 0, 0);
+      });
+      const total = Object.values(clean).reduce((sum, value) => sum + value, 0);
+      if (!total) {
+        const equal = 1 / featureNames.length;
+        featureNames.forEach((key) => { clean[key] = equal; });
+        return clean;
+      }
+      featureNames.forEach((key) => { clean[key] /= total; });
+      return clean;
+    }
+
+    function getFactorWeights(params) {
+      const preset = factorPresets[params.factorPreset] || factorPresets.alpha13;
+      const weights = { ...preset.weights };
+
+      if (params.mode === "trend") {
+        ["mom20", "mom60", "mom120", "trend", "breakout20"].forEach((key) => {
+          weights[key] = (weights[key] || 0) * 1.25 + 0.02;
+        });
+      } else if (params.mode === "reversion") {
+        ["rev5", "rsiReversal", "valueProxy"].forEach((key) => {
+          weights[key] = (weights[key] || 0) * 1.35 + 0.025;
+        });
+      } else if (params.mode === "defensive") {
+        ["lowVol", "liquidity", "valueProxy"].forEach((key) => {
+          weights[key] = (weights[key] || 0) * 1.35 + 0.025;
+        });
+      }
+
+      return normalizeWeights(weights);
+    }
+
+    function crossSectionStats(rows, key) {
+      const values = rows.map((row) => row.features?.[key]).filter(Number.isFinite);
+      return { avg: mean(values), sd: Math.max(std(values), 1e-6) };
+    }
+
+    function attachFactorScores(rows, params) {
+      const stats = {};
+      featureNames.forEach((key) => { stats[key] = crossSectionStats(rows, key); });
+      const weights = getFactorWeights(params);
+
+      return rows.map((row) => {
+        const factorScores = {};
+        featureNames.forEach((key) => {
+          const value = Number.isFinite(row.features?.[key]) ? row.features[key] : stats[key].avg;
+          factorScores[key] = clamp((value - stats[key].avg) / stats[key].sd, -3, 3);
+        });
+        const factorScore = featureNames.reduce((sum, key) => {
+          return sum + factorScores[key] * (weights[key] || 0);
+        }, 0);
+        return { ...row, factorScores, factorScore, factorWeights: weights };
+      });
+    }
+
+    function topFactorText(row, limit = 3) {
+      if (!row.factorScores || !row.factorWeights) return "-";
+      const entries = featureNames.map((key) => ({
+        key,
+        contribution: (row.factorScores[key] || 0) * (row.factorWeights[key] || 0)
+      })).sort((a, b) => b.contribution - a.contribution);
+      const positive = entries.filter((item) => item.contribution > 0.015).slice(0, limit);
+      const list = positive.length ? positive : entries.slice(0, limit);
+      return `<span class="factor-tags">${list.map((item) => {
+        const sign = item.contribution >= 0 ? "+" : "";
+        return `<span class="factor-chip"><strong>${factorLabel(item.key)}</strong>${sign}${item.contribution.toFixed(2)}</span>`;
+      }).join("")}</span>`;
+    }
+
+    function topFactorPlain(row, limit = 3) {
+      if (!row.factorScores || !row.factorWeights) return "-";
+      const entries = featureNames.map((key) => ({
+        key,
+        contribution: (row.factorScores[key] || 0) * (row.factorWeights[key] || 0)
+      })).sort((a, b) => b.contribution - a.contribution);
+      const positive = entries.filter((item) => item.contribution > 0.015).slice(0, limit);
+      const list = positive.length ? positive : entries.slice(0, limit);
+      return list.map((item) => {
+        const sign = item.contribution >= 0 ? "+" : "";
+        return `${factorLabel(item.key)}${sign}${item.contribution.toFixed(2)}`;
+      }).join(" / ");
+    }
+
+    function formatPct(value, digits = 1) {
+      if (!Number.isFinite(value)) return "-";
+      return `${(value * 100).toFixed(digits)}%`;
+    }
+
+    function formatNum(value, digits = 2) {
+      if (!Number.isFinite(value)) return "-";
+      return value.toLocaleString("zh-CN", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function formatScore(value) {
+      if (!Number.isFinite(value)) return "-";
+      return value.toFixed(3);
+    }
+
+    function formatMoney(value) {
+      if (!Number.isFinite(value)) return "-";
+      if (Math.abs(value) >= 100000000) return `${(value / 100000000).toFixed(2)}亿`;
+      if (Math.abs(value) >= 10000) return `${(value / 10000).toFixed(0)}万`;
+      return value.toFixed(0);
+    }
+
+    function formatPrice(value) {
+      if (!Number.isFinite(value)) return "-";
+      return value.toFixed(value >= 100 ? 2 : 3);
+    }
+
+    function eastmoneyJsonp(url, timeoutMs = 25000) {
+      return new Promise((resolve, reject) => {
+        const callback = `em_cb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement("script");
+        const timer = window.setTimeout(() => {
+          cleanup();
+          reject(new Error("东方财富行情接口超时，请稍后重试。"));
+        }, timeoutMs);
+
+        function cleanup() {
+          window.clearTimeout(timer);
+          delete window[callback];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callback] = (payload) => {
+          cleanup();
+          resolve(payload);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("东方财富行情接口连接失败，请检查网络或稍后再试。"));
+        };
+        script.src = `${url}${url.includes("?") ? "&" : "?"}cb=${callback}&_=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    function liveNumber(value) {
+      if (value === "-" || value === null || value === undefined) return NaN;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+
+    function normalizeLiveQuote(item) {
+        const price = liveNumber(item.f2);
+        const amount = liveNumber(item.f6);
+        const mainInflow = liveNumber(item.f62);
+        return {
+          code: String(item.f12 || ""),
+          market: item.f13,
+          name: String(item.f14 || ""),
+          price,
+          pct: liveNumber(item.f3) / 100,
+          change: liveNumber(item.f4),
+          volume: liveNumber(item.f5),
+          amount,
+          amplitude: liveNumber(item.f7) / 100,
+          turnover: liveNumber(item.f8) / 100,
+          volumeRatio: liveNumber(item.f10),
+          high: liveNumber(item.f15),
+          low: liveNumber(item.f16),
+          open: liveNumber(item.f17),
+          prevClose: liveNumber(item.f18),
+          marketCap: liveNumber(item.f20),
+          floatCap: liveNumber(item.f21),
+          pb: liveNumber(item.f23),
+          momentum60: liveNumber(item.f24) / 100,
+          ytd: liveNumber(item.f25) / 100,
+          mainInflow,
+          mainRatio: amount > 0 && Number.isFinite(mainInflow) ? mainInflow / amount : 0
+        };
+    }
+
+    function buildLiveFeatures(row, marketMood) {
+      const intradayStrength = Number.isFinite(row.pct) ? row.pct : 0;
+      const momentum60 = Number.isFinite(row.momentum60) ? row.momentum60 : 0;
+      const ytd = Number.isFinite(row.ytd) ? row.ytd : 0;
+      const amount = Number.isFinite(row.amount) ? row.amount : 0;
+      const pb = Number.isFinite(row.pb) && row.pb > 0 ? row.pb : NaN;
+      const volumeRatio = Number.isFinite(row.volumeRatio) && row.volumeRatio > 0 ? row.volumeRatio : 1;
+      const amplitude = Number.isFinite(row.amplitude) ? row.amplitude : Math.abs(intradayStrength) * 1.5;
+
+      return {
+        mom20: intradayStrength * 0.6 + momentum60 * 0.4,
+        mom60: momentum60,
+        mom120: ytd,
+        rev5: -intradayStrength,
+        trend: momentum60 + 0.35 * ytd + 0.08 * marketMood,
+        breakout20: Number.isFinite(row.high) && row.high > 0 ? row.price / row.high - 1 : intradayStrength,
+        rsiReversal: -intradayStrength,
+        lowVol: -amplitude,
+        volumeSurge: Math.log(Math.max(volumeRatio, 0.1)),
+        liquidity: Math.log(Math.max(amount, 1)),
+        turnoverProxy: Number.isFinite(row.turnover) ? row.turnover : 0,
+        valueProxy: Number.isFinite(pb) ? -Math.log(pb) : -Math.max(momentum60, 0) * 0.35,
+        capitalFlow: Number.isFinite(row.mainRatio) ? row.mainRatio : 0
+      };
+    }
+
+    async function fetchLiveQuotePage(page, pageSize, fields) {
+      const hosts = ["https://push2.eastmoney.com", "https://82.push2.eastmoney.com", "https://push2his.eastmoney.com"];
+      let lastError = null;
+      for (const host of hosts) {
+        try {
+          const url = `${host}/api/qt/clist/get?pn=${page}&pz=${pageSize}&po=1&np=1&fltt=2&invt=2&fid=f6&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=${fields}`;
+          const payload = await eastmoneyJsonp(url, 22000);
+          return {
+            total: Number(payload?.data?.total) || 0,
+            diff: payload?.data?.diff || []
+          };
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error("行情接口暂时不可用。");
+    }
+
+    async function fetchLiveQuotePageWithRetry(page, pageSize, fields) {
+      try {
+        return await fetchLiveQuotePage(page, pageSize, fields);
+      } catch (error) {
+        await new Promise((resolve) => window.setTimeout(resolve, 600));
+        return fetchLiveQuotePage(page, pageSize, fields);
+      }
+    }
+
+    async function fetchEastmoneyLiveQuotes() {
+      const fields = [
+        "f12", "f13", "f14", "f2", "f3", "f4", "f5", "f6", "f7", "f8",
+        "f10", "f15", "f16", "f17", "f18", "f20", "f21", "f23", "f24", "f25", "f62"
+      ].join(",");
+      const pageSize = 100;
+      const first = await fetchLiveQuotePageWithRetry(1, pageSize, fields);
+      const total = first.total || first.diff.length;
+      const pageCount = Math.min(Math.max(Math.ceil(total / pageSize), 1), 80);
+      const all = [...first.diff];
+      const batchSize = 3;
+
+      for (let page = 2; page <= pageCount; page += batchSize) {
+        $("liveStatus").textContent = `正在获取东方财富全市场行情：${Math.min(all.length, total).toLocaleString("zh-CN")}/${total.toLocaleString("zh-CN")}`;
+        const pages = Array.from({ length: Math.min(batchSize, pageCount - page + 1) }, (_, index) => page + index);
+        const results = await Promise.allSettled(pages.map((pageNo) => fetchLiveQuotePageWithRetry(pageNo, pageSize, fields)));
+        results.forEach((result) => {
+          if (result.status === "fulfilled") all.push(...result.value.diff);
+        });
+      }
+
+      const seen = new Set();
+      return all.map(normalizeLiveQuote).filter((row) => {
+        const key = `${row.market}.${row.code}`;
+        if (!row.code || !Number.isFinite(row.price) || row.price <= 0 || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    async function fetchLiveQuotes() {
+      const rows = await fetchEastmoneyLiveQuotes();
+      return { rows, source: "东方财富", errors: [] };
+    }
+
+    function yyyymmdd(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}${month}${day}`;
+    }
+
+    async function fetchEastmoneyKlineRows(stock, begin, end) {
+      const secid = `${stock.market}.${stock.code}`;
+      const fields1 = "f1,f2,f3,f4,f5,f6";
+      const fields2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61";
+      const url = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&ut=fa5fd1943c7b386f172d6893dbfba10b&fields1=${fields1}&fields2=${fields2}&klt=101&fqt=1&beg=${begin}&end=${end}`;
+      const payload = await eastmoneyJsonp(url, 30000);
+      const klines = payload?.data?.klines || [];
+      return klines.map((line) => {
+        const parts = String(line).split(",");
+        return {
+          date: parts[0],
+          symbol: `${stock.code} ${stock.name}`,
+          open: Number(parts[1]),
+          close: Number(parts[2]),
+          high: Number(parts[3]),
+          low: Number(parts[4]),
+          volume: Number(parts[5])
+        };
+      }).filter((row) => row.date && row.close > 0);
+    }
+
+    async function fetchKlineRows(stock, begin, end) {
+      return fetchEastmoneyKlineRows(stock, begin, end);
+    }
+
+    async function fetchHistoryUniverse(universe) {
+      const end = yyyymmdd(new Date());
+      const beginDate = new Date();
+      beginDate.setDate(beginDate.getDate() - 760);
+      const begin = yyyymmdd(beginDate);
+      const allRows = [];
+      const batchSize = 4;
+
+      for (let i = 0; i < universe.length; i += batchSize) {
+        const batch = universe.slice(i, i + batchSize);
+        $("dataStatus").innerHTML = `<strong>正在加载东方财富历史K线：</strong>${Math.min(i + batch.length, universe.length)}/${universe.length}`;
+        const results = await Promise.allSettled(batch.map((stock) => fetchKlineRows(stock, begin, end)));
+        results.forEach((result) => {
+          if (result.status === "fulfilled") allRows.push(...result.value);
+        });
+      }
+      return allRows;
+    }
+
+    function scoreLiveQuote(row, marketMood) {
+      const liquidity = clamp(Math.log10(Math.max(row.amount, 1) / 100000000) / 1.6, 0, 1);
+      const turnover = clamp(row.turnover / 0.08, 0, 1);
+      const volumeRatio = clamp((row.volumeRatio - 0.75) / 2.3, 0, 1);
+      const momentum = clamp((row.momentum60 + 0.08) / 0.45, 0, 1);
+      const intraday = clamp(1 - Math.abs(row.pct - 0.028) / 0.075, 0, 1);
+      const fund = clamp(row.mainRatio / 0.08, -1, 1);
+      const risk = clamp(row.amplitude / 0.13, 0, 1);
+      const valuation = Number.isFinite(row.pb) && row.pb > 0 ? clamp(1 - Math.max(row.pb - 8, 0) / 18, 0, 1) : 0.45;
+      return (
+        0.21 * liquidity +
+        0.16 * turnover +
+        0.16 * volumeRatio +
+        0.18 * momentum +
+        0.16 * intraday +
+        0.18 * Math.max(fund, -0.6) +
+        0.07 * valuation +
+        0.08 * marketMood -
+        0.14 * risk
+      );
+    }
+
+    function liveReason(row) {
+      const reasons = [];
+      if (row.amount >= 500000000) reasons.push("成交活跃");
+      if (row.volumeRatio >= 1.3) reasons.push("量比放大");
+      if (row.turnover >= 0.035) reasons.push("换手充分");
+      if (row.momentum60 >= 0.08) reasons.push("中期趋势较强");
+      if (row.mainRatio >= 0.035) reasons.push("主力净流入");
+      if (row.amplitude >= 0.09) reasons.push("振幅偏大需小仓");
+      if (!reasons.length) reasons.push("量价资金综合占优");
+      return reasons.slice(0, 3).join("，");
+    }
+
+    function makeTradePlan(row) {
+      const range = clamp(row.amplitude || Math.abs(row.pct) * 1.6 || 0.035, 0.025, 0.095);
+      const pullback = clamp(range * 0.33, 0.009, 0.032);
+      const chaseGuard = row.pct > 0.055;
+      const buyLow = row.price * (1 - pullback - (chaseGuard ? 0.008 : 0));
+      const buyHigh = row.price * (chaseGuard ? 0.992 : 1.004);
+      const breakout = Number.isFinite(row.high) ? row.high * 1.002 : row.price * (1 + range * 0.35);
+      const stop = Math.min(buyLow * (1 - clamp(range * 0.55, 0.028, 0.055)), row.price * 0.955);
+      const risk = Math.max(buyHigh - stop, row.price * 0.025);
+      const take1 = buyHigh + risk * 1.45;
+      const take2 = buyHigh + risk * 2.25;
+      const buyText = chaseGuard
+        ? `不追高，回落 ${formatPrice(buyLow)}-${formatPrice(buyHigh)} 企稳；或放量突破 ${formatPrice(breakout)} 小仓`
+        : `${formatPrice(buyLow)}-${formatPrice(buyHigh)} 分批；放量站稳 ${formatPrice(buyHigh)} 可确认`;
+      const sellText = `止盈 ${formatPrice(take1)}-${formatPrice(take2)}；跌破 ${formatPrice(stop)} 止损`;
+      return { buyText, sellText, stop, take1, take2 };
+    }
+
+    function scoreLiveUniverse(rows) {
+      const valid = rows.filter((row) => {
+        const name = row.name || "";
+        if (/^\*?ST|退|退市|^N/.test(name)) return false;
+        if (!Number.isFinite(row.amount) || row.amount < 80000000) return false;
+        if (!Number.isFinite(row.pct) || row.pct <= -0.045 || row.pct >= 0.098) return false;
+        if (!Number.isFinite(row.turnover) || row.turnover <= 0) return false;
+        if (row.price < 3 || row.price > 260) return false;
+        return true;
+      });
+      const breadth = rows.length ? rows.filter((row) => row.pct > 0).length / rows.length : 0.5;
+      const marketMood = clamp((breadth - 0.35) / 0.35, 0, 1);
+      const params = getParams();
+      const enriched = valid.map((row) => ({
+        ...row,
+        features: buildLiveFeatures(row, marketMood),
+        vol20: Math.max((Number.isFinite(row.amplitude) ? row.amplitude : 0.04) * Math.sqrt(252), 0.04)
+      }));
+      const scored = attachFactorScores(enriched, params).map((row) => {
+        const plan = makeTradePlan(row);
+        return {
+          ...row,
+          rank: 0,
+          score: row.factorScore,
+          reason: liveReason(row),
+          buyText: plan.buyText,
+          sellText: plan.sellText
+        };
+      }).sort((a, b) => b.score - a.score);
+      return scored.map((row, index) => ({ ...row, rank: index + 1 }));
+    }
+
+    function recommendDailyPicks(rows) {
+      return scoreLiveUniverse(rows).slice(0, 5).map((row, index) => ({ ...row, rank: index + 1 }));
+    }
+
+    function renderLivePicks() {
+      const rows = state.dailyPicks || [];
+      $("dailyDate").textContent = rows.length ? `更新时间：${new Date().toLocaleString("zh-CN")}` : "等待实时行情";
+      renderTable("dailyTable", [
+        { label: "排名", render: (row) => row.rank },
+        { label: "代码", render: (row) => row.code },
+        { label: "名称", render: (row) => row.name },
+        { label: "现价", render: (row) => formatPrice(row.price) },
+        { label: "涨跌幅", render: (row) => `<span class="${row.pct >= 0 ? "positive" : "negative"}">${formatPct(row.pct, 2)}</span>` },
+        { label: "AI分", render: (row) => formatScore(row.score) },
+        { label: "成交额", render: (row) => formatMoney(row.amount) },
+        { label: "量比", render: (row) => formatNum(row.volumeRatio, 2) },
+        { label: "策略依据", render: (row) => topFactorText(row) },
+        { label: "买点", render: (row) => row.buyText },
+        { label: "卖点", render: (row) => row.sellText },
+        { label: "理由", render: (row) => row.reason }
+      ], rows);
+      $("dailyCsvBtn").disabled = !rows.length;
+    }
+
+    function renderLiveMeta(rows) {
+      const upRatio = rows.length ? rows.filter((row) => row.pct > 0).length / rows.length : NaN;
+      $("liveCount").textContent = rows.length ? rows.length.toLocaleString("zh-CN") : "-";
+      $("liveBreadth").textContent = Number.isFinite(upRatio) ? formatPct(upRatio, 1) : "-";
+      $("liveTime").textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+
+    function marketStats(rows) {
+      const valid = rows.filter((row) => Number.isFinite(row.pct) && Number.isFinite(row.amount));
+      const up = valid.filter((row) => row.pct > 0).length;
+      const down = valid.filter((row) => row.pct < 0).length;
+      const flat = Math.max(valid.length - up - down, 0);
+      const breadth = valid.length ? up / valid.length : NaN;
+      const avgPct = mean(valid.map((row) => row.pct));
+      const totalAmount = valid.reduce((sum, row) => sum + (Number.isFinite(row.amount) ? row.amount : 0), 0);
+      const mainInflow = valid.reduce((sum, row) => sum + (Number.isFinite(row.mainInflow) ? row.mainInflow : 0), 0);
+      const limitUp = valid.filter((row) => row.pct >= 0.095).length;
+      const limitDown = valid.filter((row) => row.pct <= -0.095).length;
+      const active = valid.filter((row) => row.amount >= 100000000).length;
+      const heat = clamp(
+        (Number.isFinite(breadth) ? breadth : 0.5) * 52 +
+        clamp(avgPct / 0.025, -1, 1) * 16 +
+        clamp(mainInflow / Math.max(totalAmount * 0.018, 1), -1, 1) * 18 +
+        clamp(active / Math.max(valid.length * 0.35, 1), 0, 1) * 14,
+        0,
+        100
+      );
+      const leaders = [...valid].sort((a, b) => b.pct - a.pct).slice(0, 4);
+      const focus = [...valid]
+        .filter((row) => row.amount >= 100000000)
+        .sort((a, b) => (b.mainRatio || 0) - (a.mainRatio || 0))
+        .slice(0, 4);
+      return { valid, up, down, flat, breadth, avgPct, totalAmount, mainInflow, limitUp, limitDown, active, heat, leaders, focus };
+    }
+
+    function heatLevel(heat) {
+      if (!Number.isFinite(heat)) return "等待";
+      if (heat >= 72) return "偏强";
+      if (heat >= 52) return "结构性活跃";
+      if (heat >= 36) return "震荡偏弱";
+      return "防守";
+    }
+
+    function renderMarketSummary(rows) {
+      const stats = marketStats(rows);
+      $("marketHeat").textContent = Number.isFinite(stats.heat) ? `${stats.heat.toFixed(0)}` : "-";
+      $("summaryTime").textContent = rows.length ? `更新时间：${new Date().toLocaleString("zh-CN")}` : "等待实时行情";
+
+      if (!rows.length || !stats.valid.length) {
+        $("marketSummary").innerHTML = "<strong>等待生成</strong><p>刷新行情后，这里会自动总结当天市场强弱、资金偏好、风险点和操作节奏。</p>";
+        return;
+      }
+
+      const level = heatLevel(stats.heat);
+      const moneyTone = stats.mainInflow >= 0 ? "主力资金整体偏流入" : "主力资金整体偏流出";
+      const breadthTone = stats.breadth >= 0.55 ? "赚钱效应较好" : stats.breadth >= 0.42 ? "赚钱效应一般" : "赚钱效应偏弱";
+      const riskTone = stats.limitDown > stats.limitUp * 0.6 ? "跌停或大跌压力需要警惕" : stats.limitUp > 25 ? "强势股活跃但追高风险上升" : "极端风险暂不突出";
+      const suggestion = stats.heat >= 72
+        ? "节奏可偏积极，但只做回踩确认，不追连续急拉。"
+        : stats.heat >= 52
+          ? "适合结构性参与，优先看成交活跃、趋势保持、回撤可控的标的。"
+          : stats.heat >= 36
+            ? "控制仓位，推荐股以观察和小仓验证为主。"
+            : "以防守为主，等待市场广度和资金重新转强。";
+      const leaderText = stats.leaders.map((row) => `${row.name || row.code} ${formatPct(row.pct, 2)}`).join(" / ");
+      const focusText = stats.focus.map((row) => `${row.name || row.code} ${formatMoney(row.amount)}`).join(" / ");
+
+      $("marketSummary").innerHTML = `
+        <strong>市场热度 ${stats.heat.toFixed(0)} / 100：${level}</strong>
+        <p>${breadthTone}，上涨 ${stats.up} 家、下跌 ${stats.down} 家，平均涨跌幅 ${formatPct(stats.avgPct, 2)}。</p>
+        <p>${moneyTone}，全市场成交额约 ${formatMoney(stats.totalAmount)}，活跃成交股票 ${stats.active} 只。</p>
+        <ul>
+          <li>领涨观察：${leaderText || "-"}</li>
+          <li>资金活跃：${focusText || "-"}</li>
+          <li>风险提示：涨停约 ${stats.limitUp} 只，跌停约 ${stats.limitDown} 只，${riskTone}。</li>
+          <li>今日节奏：${suggestion}</li>
+        </ul>
+      `;
+    }
+
+    async function loadLiveQuotes() {
+      $("liveBtn").disabled = true;
+      $("liveStatus").textContent = "正在获取东方财富实时行情...";
+      try {
+        const result = await fetchLiveQuotes();
+        const rows = result.rows;
+        state.liveRows = rows;
+        state.dailyPicks = recommendDailyPicks(rows);
+        renderLiveMeta(rows);
+        renderLivePicks();
+        renderMarketSummary(rows);
+        $("dataStatus").innerHTML = `<strong>东方财富实时行情已更新：</strong>${rows.length.toLocaleString("zh-CN")} 条快照，已生成每日推荐和市场总结。`;
+        $("liveStatus").textContent = `已通过东方财富获取 ${rows.length.toLocaleString("zh-CN")} 条行情，并生成今日5个候选。`;
+        return rows;
+      } catch (error) {
+        $("liveStatus").textContent = error.message || "实时行情获取失败。";
+        return [];
+      } finally {
+        $("liveBtn").disabled = false;
+      }
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+        if (char === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          if (row.some((item) => item.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some((item) => item.trim() !== "")) rows.push(row);
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((header) => header.trim());
+      return rows.slice(1).map((values) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = values[index] === undefined ? "" : values[index].trim();
+        });
+        return item;
+      });
+    }
+
+    function findField(row, candidates) {
+      const keys = Object.keys(row);
+      const lowerMap = new Map(keys.map((key) => [key.trim().toLowerCase(), key]));
+      for (const candidate of candidates) {
+        const direct = lowerMap.get(candidate.toLowerCase());
+        if (direct) return row[direct];
+      }
+      return "";
+    }
+
+    function parseNumber(value) {
+      if (typeof value === "number") return value;
+      const cleaned = String(value || "")
+        .replace(/,/g, "")
+        .replace(/%/g, "")
+        .replace(/\s/g, "")
+        .replace(/--/g, "");
+      const parsed = Number(cleaned);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+
+    function parseDateValue(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "";
+      if (/^\d{8}$/.test(raw)) {
+        return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
+      }
+      const date = new Date(raw.replace(/\//g, "-"));
+      if (Number.isNaN(date.getTime())) return raw.slice(0, 10);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function normalizeRows(rawRows) {
+      const rows = rawRows.map((row) => {
+        const date = parseDateValue(findField(row, ["date", "datetime", "time", "日期", "交易日期"]));
+        const symbol = String(findField(row, ["symbol", "ticker", "code", "代码", "证券代码", "名称"]) || "ASSET").trim() || "ASSET";
+        const open = parseNumber(findField(row, ["open", "开盘", "今开"]));
+        const high = parseNumber(findField(row, ["high", "最高", "最高价"]));
+        const low = parseNumber(findField(row, ["low", "最低", "最低价"]));
+        const close = parseNumber(findField(row, ["close", "收盘", "收盘价", "最新价"]));
+        const volume = parseNumber(findField(row, ["volume", "vol", "成交量", "成交额"]));
+        return { date, symbol, open, high, low, close, volume };
+      }).filter((row) => row.date && row.symbol && row.close > 0);
+
+      rows.sort((a, b) => {
+        if (a.symbol === b.symbol) return a.date.localeCompare(b.date);
+        return a.symbol.localeCompare(b.symbol);
+      });
+      return rows;
+    }
+
+    function mulberry32(seed) {
+      return function nextRand() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function businessDates(endDate, count) {
+      const dates = [];
+      const date = new Date(`${endDate}T00:00:00`);
+      while (dates.length < count) {
+        const day = date.getDay();
+        if (day !== 0 && day !== 6) {
+          dates.push(date.toISOString().slice(0, 10));
+        }
+        date.setDate(date.getDate() - 1);
+      }
+      return dates.reverse();
+    }
+
+    function generateSampleRows() {
+      const rand = mulberry32(20260707);
+      const end = $("sampleEnd").value || "2026-07-03";
+      const dates = businessDates(end, 470);
+      const symbols = [
+        { symbol: "AI芯片A", drift: 0.00042, beta: 1.22, vol: 0.018, theme: 0.00034 },
+        { symbol: "云计算B", drift: 0.00028, beta: 1.05, vol: 0.015, theme: 0.00025 },
+        { symbol: "创新药C", drift: 0.00012, beta: 0.92, vol: 0.020, theme: -0.00004 },
+        { symbol: "高股息D", drift: 0.00010, beta: 0.55, vol: 0.010, theme: 0.00002 },
+        { symbol: "新能源E", drift: 0.00020, beta: 1.35, vol: 0.022, theme: 0.00010 },
+        { symbol: "机器人F", drift: 0.00038, beta: 1.18, vol: 0.021, theme: 0.00028 },
+        { symbol: "消费G", drift: 0.00014, beta: 0.72, vol: 0.012, theme: -0.00003 },
+        { symbol: "黄金H", drift: 0.00018, beta: -0.12, vol: 0.013, theme: 0.00012 }
+      ];
+
+      const prices = new Map(symbols.map((item, index) => [item.symbol, 18 + index * 8 + rand() * 10]));
+      const rows = [];
+      let marketLevel = 0;
+
+      dates.forEach((date, dayIndex) => {
+        const regimeShift = dayIndex > 155 && dayIndex < 240 ? -0.0009 : dayIndex > 330 ? 0.00055 : 0.00012;
+        const cycle = Math.sin(dayIndex / 29) * 0.0014 + Math.cos(dayIndex / 77) * 0.0009;
+        const shock = (rand() - 0.5) * 0.012;
+        const marketRet = regimeShift + cycle + shock;
+        marketLevel += marketRet;
+
+        symbols.forEach((item, index) => {
+          const previous = prices.get(item.symbol);
+          const momentumPulse = Math.sin((dayIndex + index * 11) / 23) * item.theme;
+          const idio = (rand() - 0.5) * item.vol * 2;
+          const earningsGap = dayIndex % (63 + index) === 0 ? (rand() - 0.45) * item.vol * 2.6 : 0;
+          const ret = item.drift + item.beta * marketRet + momentumPulse + idio + earningsGap + marketLevel * 0.00005;
+          const close = Math.max(2, previous * (1 + ret));
+          const open = previous * (1 + (rand() - 0.5) * item.vol * 0.8);
+          const high = Math.max(open, close) * (1 + rand() * item.vol * 0.8);
+          const low = Math.min(open, close) * (1 - rand() * item.vol * 0.8);
+          const volumeBase = 800000 + index * 160000;
+          const volume = volumeBase * (1 + Math.abs(ret) * 18 + rand() * 0.8);
+          prices.set(item.symbol, close);
+          rows.push({
+            date,
+            symbol: item.symbol,
+            open,
+            high,
+            low,
+            close,
+            volume
+          });
+        });
+      });
+
+      return rows;
+    }
+
+    function groupBySymbol(rows) {
+      const groups = new Map();
+      rows.forEach((row) => {
+        if (!groups.has(row.symbol)) groups.set(row.symbol, []);
+        groups.get(row.symbol).push(row);
+      });
+      groups.forEach((items) => items.sort((a, b) => a.date.localeCompare(b.date)));
+      return groups;
+    }
+
+    function rolling(values, endIndex, length) {
+      const start = Math.max(0, endIndex - length + 1);
+      return values.slice(start, endIndex + 1).filter(Number.isFinite);
+    }
+
+    function relative(close, previous) {
+      if (!Number.isFinite(close) || !Number.isFinite(previous) || previous <= 0) return 0;
+      return close / previous - 1;
+    }
+
+    function computeRSI(closes, index, period = 14) {
+      if (index < period) return 50;
+      let gains = 0;
+      let losses = 0;
+      for (let i = index - period + 1; i <= index; i += 1) {
+        const change = closes[i] - closes[i - 1];
+        if (change >= 0) gains += change;
+        else losses -= change;
+      }
+      if (losses === 0) return 100;
+      const rs = gains / losses;
+      return 100 - 100 / (1 + rs);
+    }
+
+    function computeFeatureRows(rows) {
+      const groups = groupBySymbol(rows);
+      const allDates = [...new Set(rows.map((row) => row.date))].sort();
+      const dateIndex = new Map(allDates.map((date, index) => [date, index]));
+      const featureRows = [];
+
+      groups.forEach((items, symbol) => {
+        const closes = items.map((row) => row.close);
+        const highs = items.map((row) => Number.isFinite(row.high) ? row.high : row.close);
+        const volumes = items.map((row) => Number.isFinite(row.volume) ? row.volume : 0);
+        const returns = closes.map((close, index) => index === 0 ? 0 : relative(close, closes[index - 1]));
+
+        for (let i = 130; i < items.length - 1; i += 1) {
+          const close = closes[i];
+          const ret5 = relative(close, closes[i - 5]);
+          const ret20 = relative(close, closes[i - 20]);
+          const ret60 = relative(close, closes[i - 60]);
+          const ret120 = relative(close, closes[i - 120]);
+          const ma20 = mean(rolling(closes, i, 20));
+          const ma60 = mean(rolling(closes, i, 60));
+          const ma120 = mean(rolling(closes, i, 120));
+          const std20 = std(rolling(closes, i, 20));
+          const std60 = std(rolling(closes, i, 60));
+          const vol20 = std(rolling(returns, i, 20)) * Math.sqrt(252);
+          const high20 = Math.max(...rolling(highs, i, 20));
+          const avgVol20 = mean(rolling(volumes, i, 20));
+          const avgVol60 = mean(rolling(volumes, i, 60));
+          const max60 = Math.max(...rolling(closes, i, 60));
+          const rsiValue = computeRSI(closes, i, 14);
+          const z20 = std20 > 0 ? (close - ma20) / std20 : 0;
+          const z60 = std60 > 0 ? (close - ma60) / std60 : 0;
+          const volumeSurge = avgVol20 > 0 ? Math.log(Math.max(volumes[i], 1) / avgVol20) : 0;
+          const rsiCentered = (rsiValue - 50) / 50;
+          const nextRet = relative(closes[i + 1], close);
+
+          const features = {
+            mom20: ret20,
+            mom60: ret60,
+            mom120: ret120,
+            rev5: -ret5,
+            trend: (ma20 / ma60 - 1) + 0.6 * (ma60 / ma120 - 1) + 0.25 * ret120,
+            breakout20: close / high20 - 1,
+            rsiReversal: -rsiCentered,
+            lowVol: -vol20,
+            volumeSurge,
+            liquidity: Math.log(Math.max(avgVol20 * close, 1)),
+            turnoverProxy: avgVol60 > 0 ? Math.log(Math.max(volumes[i], 1) / avgVol60) : 0,
+            valueProxy: -z60,
+            capitalFlow: ret5 * Math.max(volumeSurge, 0) + 0.35 * ret20
+          };
+
+          featureRows.push({
+            symbol,
+            date: items[i].date,
+            dateIndex: dateIndex.get(items[i].date),
+            close,
+            nextRet,
+            vol20: Math.max(vol20, 0.03),
+            features,
+            raw: items[i]
+          });
+        }
+      });
+
+      featureRows.sort((a, b) => {
+        if (a.date === b.date) return a.symbol.localeCompare(b.symbol);
+        return a.date.localeCompare(b.date);
+      });
+      return { featureRows, allDates };
+    }
+
+    function heuristicScore(row, mode) {
+      return row.factorScore ?? 0;
+    }
+
+    function solveLinear(matrix, vector) {
+      const n = vector.length;
+      const a = matrix.map((row, index) => [...row, vector[index]]);
+
+      for (let col = 0; col < n; col += 1) {
+        let pivot = col;
+        for (let row = col + 1; row < n; row += 1) {
+          if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+        }
+        if (Math.abs(a[pivot][col]) < 1e-10) continue;
+        [a[col], a[pivot]] = [a[pivot], a[col]];
+        const divisor = a[col][col];
+        for (let k = col; k <= n; k += 1) a[col][k] /= divisor;
+        for (let row = 0; row < n; row += 1) {
+          if (row === col) continue;
+          const factor = a[row][col];
+          for (let k = col; k <= n; k += 1) a[row][k] -= factor * a[col][k];
+        }
+      }
+
+      return a.map((row) => Number.isFinite(row[n]) ? row[n] : 0);
+    }
+
+    function fitRidge(samples, lambda) {
+      const cleanSamples = samples.filter((sample) => Number.isFinite(sample.nextRet));
+      const means = {};
+      const sds = {};
+
+      featureNames.forEach((name) => {
+        const values = cleanSamples.map((sample) => sample.features[name]).filter(Number.isFinite);
+        means[name] = mean(values);
+        sds[name] = Math.max(std(values), 1e-6);
+      });
+
+      const p = featureNames.length + 1;
+      const matrix = Array.from({ length: p }, () => Array(p).fill(0));
+      const vector = Array(p).fill(0);
+
+      cleanSamples.forEach((sample) => {
+        const x = [1, ...featureNames.map((name) => {
+          const value = Number.isFinite(sample.features[name]) ? sample.features[name] : means[name];
+          return clamp((value - means[name]) / sds[name], -5, 5);
+        })];
+        const y = clamp(sample.nextRet, -0.18, 0.18);
+
+        for (let i = 0; i < p; i += 1) {
+          vector[i] += x[i] * y;
+          for (let j = 0; j < p; j += 1) matrix[i][j] += x[i] * x[j];
+        }
+      });
+
+      for (let i = 1; i < p; i += 1) matrix[i][i] += lambda;
+      matrix[0][0] += 1e-6;
+      return { beta: solveLinear(matrix, vector), means, sds };
+    }
+
+    function predictRidge(model, row) {
+      if (!model) return 0;
+      const x = [1, ...featureNames.map((name) => {
+        const value = Number.isFinite(row.features[name]) ? row.features[name] : model.means[name];
+        return clamp((value - model.means[name]) / model.sds[name], -5, 5);
+      })];
+      return x.reduce((sum, value, index) => sum + value * model.beta[index], 0);
+    }
+
+    function computeRegime(dates, byDate) {
+      const benchReturns = dates.map((date) => {
+        const rows = byDate.get(date) || [];
+        return mean(rows.map((row) => row.nextRet));
+      });
+      const equity = [];
+      let value = 1;
+      benchReturns.forEach((ret) => {
+        value *= 1 + (Number.isFinite(ret) ? ret : 0);
+        equity.push(value);
+      });
+
+      const regime = new Map();
+      dates.forEach((date, index) => {
+        const ma60 = mean(rolling(equity, Math.max(index - 1, 0), 60));
+        const recentVol = std(rolling(benchReturns, Math.max(index - 1, 0), 20)) * Math.sqrt(252);
+        const high120 = Math.max(...rolling(equity, Math.max(index - 1, 0), 120));
+        const trend = ma60 > 0 ? equity[Math.max(index - 1, 0)] / ma60 - 1 : 0;
+        const drawdown = high120 > 0 ? equity[Math.max(index - 1, 0)] / high120 - 1 : 0;
+        const trendScore = clamp(0.5 + trend * 4, 0, 1);
+        const volScore = clamp(1 - recentVol / 0.38, 0, 1);
+        const ddScore = clamp(1 + drawdown / 0.18, 0, 1);
+        regime.set(date, clamp(0.48 * trendScore + 0.28 * volScore + 0.24 * ddScore, 0, 1));
+      });
+      return regime;
+    }
+
+    function scoreRows(candidates, trainRows, params) {
+      const enoughSamples = trainRows.length >= Math.max(80, featureNames.length * 12);
+      const model = enoughSamples ? fitRidge(trainRows, params.ridge) : null;
+      const withFactors = attachFactorScores(candidates, params).map((row) => {
+        const aiPred = predictRidge(model, row);
+        return {
+          ...row,
+          aiPred
+        };
+      });
+
+      const aiAvg = mean(withFactors.map((row) => row.aiPred));
+      const aiSd = Math.max(std(withFactors.map((row) => row.aiPred)), 1e-6);
+      return withFactors.map((row) => {
+        const modelScore = model ? clamp((row.aiPred - aiAvg) / aiSd, -3, 3) : 0;
+        const baseScore = heuristicScore(row, params.mode);
+        const blend = model
+          ? params.modelBlend * modelScore + (1 - params.modelBlend) * baseScore
+          : baseScore;
+        return {
+          ...row,
+          modelScore,
+          baseScore,
+          score: blend,
+          modelUsed: Boolean(model)
+        };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    function choosePortfolio(scored, previousWeights, params) {
+      const ranked = scored.map((row, index) => ({ ...row, rank: index + 1 }));
+      const kept = ranked.filter((row) => {
+        return previousWeights[row.symbol] && row.rank <= params.topK + params.rankBuffer && row.score >= params.minScore;
+      });
+      const selected = [...kept];
+      ranked.forEach((row) => {
+        if (selected.length >= params.topK) return;
+        if (row.score < params.minScore) return;
+        if (!selected.some((item) => item.symbol === row.symbol)) selected.push(row);
+      });
+
+      const invVol = selected.map((row) => 1 / Math.max(row.vol20, 0.04));
+      const total = invVol.reduce((sum, value) => sum + value, 0);
+      const weights = {};
+      selected.forEach((row, index) => {
+        weights[row.symbol] = total > 0 ? invVol[index] / total : 1 / selected.length;
+      });
+      return { selected, weights };
+    }
+
+    function applyRiskOverlay(rawWeights, date, regimeMap, params, dailyReturns, equity, peak, cooldown) {
+      const currentDrawdown = peak > 0 ? equity / peak - 1 : 0;
+      let nextCooldown = cooldown;
+      if (currentDrawdown <= -params.maxDrawdown) nextCooldown = Math.max(nextCooldown, 20);
+
+      const recentVol = std(dailyReturns.slice(-20)) * Math.sqrt(252);
+      let exposure = recentVol > 0 ? params.targetVol / recentVol : 1;
+      exposure = clamp(exposure, 0.15, 1.15);
+
+      const regime = regimeMap.get(date) ?? 0.5;
+      if (regime < 0.35) exposure *= params.mode === "defensive" ? 0.2 : 0.38;
+      else if (regime < 0.48) exposure *= 0.65;
+
+      if (params.mode === "defensive") exposure = Math.min(exposure, 0.78);
+      if (params.mode === "trend" && regime > 0.64) exposure = Math.min(1.18, exposure * 1.08);
+      if (params.mode === "reversion" && regime < 0.30) exposure *= 0.45;
+
+      if (nextCooldown > 0) {
+        exposure = 0;
+        nextCooldown -= 1;
+      }
+
+      const weights = {};
+      Object.entries(rawWeights).forEach(([symbol, weight]) => {
+        weights[symbol] = weight * exposure;
+      });
+      return { weights, exposure, regime, cooldown: nextCooldown };
+    }
+
+    function runBacktest(rows, params) {
+      if (rows.length < 300) throw new Error("行情太少，建议至少准备200个交易日、2个以上标的。");
+      const { featureRows, allDates } = computeFeatureRows(rows);
+      if (featureRows.length < 120) throw new Error("有效特征样本不足，CSV需要包含足够长的OHLCV历史。");
+
+      const byDate = new Map();
+      featureRows.forEach((row) => {
+        if (!byDate.has(row.date)) byDate.set(row.date, []);
+        byDate.get(row.date).push(row);
+      });
+      const usableDates = allDates.filter((date) => byDate.has(date));
+      const regimeMap = computeRegime(usableDates, byDate);
+
+      let equity = 1;
+      let benchmark = 1;
+      let peak = 1;
+      let cooldown = 0;
+      let previousWeights = {};
+      let targetWeights = {};
+      let selected = [];
+      const daily = [];
+      const trades = [];
+      const returns = [];
+      const startOffset = Math.min(params.trainWindow, Math.max(120, usableDates.length - 80));
+
+      for (let d = startOffset; d < usableDates.length - 1; d += 1) {
+        const date = usableDates[d];
+        const candidates = byDate.get(date) || [];
+        const trainRows = featureRows.filter((row) => row.dateIndex < (candidates[0]?.dateIndex ?? d) && row.dateIndex >= (candidates[0]?.dateIndex ?? d) - params.trainWindow);
+        const scored = scoreRows(candidates, trainRows, params);
+        const shouldRebalance = !selected.length || ((d - startOffset) % params.rebalanceDays === 0);
+
+        if (shouldRebalance) {
+          const portfolio = choosePortfolio(scored, previousWeights, params);
+          selected = portfolio.selected;
+          targetWeights = portfolio.weights;
+        }
+
+        const risk = applyRiskOverlay(targetWeights, date, regimeMap, params, returns, equity, peak, cooldown);
+        cooldown = risk.cooldown;
+        const weights = risk.weights;
+        const turnover = sumAbsDiff(weights, previousWeights);
+        const cost = turnover * (params.costBps + params.slippageBps) / 10000;
+        const retMap = new Map(candidates.map((row) => [row.symbol, row.nextRet]));
+        let grossReturn = 0;
+        Object.entries(weights).forEach(([symbol, weight]) => {
+          grossReturn += weight * (retMap.get(symbol) || 0);
+        });
+        const dayReturn = grossReturn - cost;
+        const benchReturn = mean(candidates.map((row) => row.nextRet));
+        equity *= 1 + dayReturn;
+        benchmark *= 1 + (Number.isFinite(benchReturn) ? benchReturn : 0);
+        peak = Math.max(peak, equity);
+        previousWeights = weights;
+        returns.push(dayReturn);
+
+        const record = {
+          date,
+          equity,
+          benchmark,
+          return: dayReturn,
+          benchmarkReturn: benchReturn,
+          turnover,
+          cost,
+          exposure: Object.values(weights).reduce((sum, weight) => sum + weight, 0),
+          regime: risk.regime,
+          holdings: Object.entries(weights).filter(([, weight]) => weight > 0.0001).map(([symbol, weight]) => ({ symbol, weight }))
+        };
+        daily.push(record);
+
+        if (shouldRebalance) {
+          trades.push({
+            date,
+            count: selected.length,
+            exposure: record.exposure,
+            turnover,
+            cost,
+            regime: risk.regime,
+            holdings: record.holdings.map((item) => `${item.symbol} ${(item.weight * 100).toFixed(1)}%`).join(" / ")
+          });
+        }
+      }
+
+      const latestDate = usableDates[usableDates.length - 2];
+      const latestCandidates = byDate.get(latestDate) || [];
+      const latestIndex = latestCandidates[0]?.dateIndex ?? (usableDates.length - 2);
+      const latestTrain = featureRows.filter((row) => row.dateIndex < latestIndex && row.dateIndex >= latestIndex - params.trainWindow);
+      const latestScores = scoreRows(latestCandidates, latestTrain, params).map((row, index) => ({
+        ...row,
+        rank: index + 1,
+        action: actionFor(row.score, index + 1, params),
+        reason: reasonFor(row)
+      }));
+
+      return {
+        params,
+        factorWeights: getFactorWeights(params),
+        rows,
+        featureRows,
+        daily,
+        trades,
+        latestDate,
+        latestScores,
+        metrics: computeMetrics(daily),
+        symbols: [...new Set(rows.map((row) => row.symbol))].sort()
+      };
+    }
+
+    function actionFor(score, rank, params) {
+      if (rank <= params.topK && score >= params.minScore) return "buy";
+      if (rank <= params.topK + params.rankBuffer + 2) return "watch";
+      return "avoid";
+    }
+
+    function reasonFor(row) {
+      const f = row.features;
+      const reasons = [];
+      if (f.trend > 0.04 || f.mom60 > 0.08) reasons.push("趋势强");
+      if (f.rev5 > 0.04 || f.rsiReversal > 0.35) reasons.push("超跌反转");
+      if (f.volumeSurge > 0.28) reasons.push("量能放大");
+      if (f.lowVol > -0.18) reasons.push("波动较低");
+      if (f.valueProxy > 0.6) reasons.push("估值代理较低");
+      if (f.capitalFlow > 0.01) reasons.push("资金量价占优");
+      if (f.rsiReversal < -0.55) reasons.push("短线偏热");
+      if (!reasons.length) reasons.push("综合因子中性");
+      return reasons.slice(0, 3).join("，");
+    }
+
+    function computeMetrics(daily) {
+      if (!daily.length) return {};
+      const returns = daily.map((row) => row.return);
+      const benchmarkReturns = daily.map((row) => row.benchmarkReturn);
+      const years = Math.max(daily.length / 252, 1 / 252);
+      const finalEquity = daily[daily.length - 1].equity;
+      const finalBenchmark = daily[daily.length - 1].benchmark;
+      const annReturn = Math.pow(finalEquity, 1 / years) - 1;
+      const annBench = Math.pow(finalBenchmark, 1 / years) - 1;
+      const annVol = std(returns) * Math.sqrt(252);
+      const benchVol = std(benchmarkReturns) * Math.sqrt(252);
+      let peak = 1;
+      let maxDD = 0;
+      daily.forEach((row) => {
+        peak = Math.max(peak, row.equity);
+        maxDD = Math.min(maxDD, row.equity / peak - 1);
+      });
+      return {
+        totalReturn: finalEquity - 1,
+        benchmarkReturn: finalBenchmark - 1,
+        excessReturn: finalEquity - finalBenchmark,
+        annReturn,
+        annBench,
+        annExcess: annReturn - annBench,
+        annVol,
+        benchVol,
+        sharpe: annVol > 0 ? mean(returns) * 252 / annVol : 0,
+        informationRatio: (() => {
+          const excess = returns.map((value, index) => value - (benchmarkReturns[index] || 0));
+          const trackingError = std(excess) * Math.sqrt(252);
+          return trackingError > 0 ? mean(excess) * 252 / trackingError : 0;
+        })(),
+        calmar: Math.abs(maxDD) > 0 ? annReturn / Math.abs(maxDD) : 0,
+        maxDD,
+        winRate: returns.filter((value) => value > 0).length / returns.length,
+        avgTurnover: mean(daily.map((row) => row.turnover)),
+        avgExposure: mean(daily.map((row) => row.exposure))
+      };
+    }
+
+    function getParams() {
+      return {
+        mode: $("mode").value,
+        factorPreset: $("factorPreset").value,
+        topK: Number($("topK").value),
+        trainWindow: Number($("trainWindow").value),
+        rebalanceDays: Number($("rebalanceDays").value),
+        targetVol: Number($("targetVol").value) / 100,
+        maxDrawdown: Number($("maxDrawdown").value) / 100,
+        costBps: Number($("costBps").value),
+        slippageBps: Number($("slippageBps").value),
+        minScore: Number($("minScore").value),
+        rankBuffer: Number($("rankBuffer").value),
+        ridge: Number($("ridge").value),
+        modelBlend: clamp(Number($("modelBlend").value) / 100, 0, 1)
+      };
+    }
+
+    function renderStatus() {
+      if (!state.rows.length) {
+        $("dataStatus").innerHTML = "<strong>等待东方财富行情。</strong> 刷新后会自动生成每日推荐和市场总结。";
+        return;
+      }
+      const symbols = new Set(state.rows.map((row) => row.symbol));
+      const dates = state.rows.map((row) => row.date).sort();
+      $("dataStatus").innerHTML = `<strong>${state.fileName || "当前行情"}</strong>：${symbols.size}个标的，${state.rows.length.toLocaleString("zh-CN")}行，${dates[0]} 至 ${dates[dates.length - 1]}`;
+    }
+
+    function renderKPIs(result) {
+      const metrics = result.metrics || {};
+      const items = [
+        ["总收益", formatPct(metrics.totalReturn), `基准 ${formatPct(metrics.benchmarkReturn)}`, metrics.totalReturn],
+        ["超额收益", formatPct(metrics.excessReturn), `年化超额 ${formatPct(metrics.annExcess)}`, metrics.excessReturn],
+        ["年化收益", formatPct(metrics.annReturn), `基准 ${formatPct(metrics.annBench)}`, metrics.annReturn],
+        ["夏普比率", formatNum(metrics.sharpe, 2), `年化波动 ${formatPct(metrics.annVol)}`, metrics.sharpe],
+        ["信息比率", formatNum(metrics.informationRatio, 2), "超额收益稳定性", metrics.informationRatio],
+        ["最大回撤", formatPct(metrics.maxDD), "越接近0越稳", metrics.maxDD],
+        ["胜率", formatPct(metrics.winRate), `平均仓位 ${formatPct(metrics.avgExposure)}`, metrics.winRate - 0.5],
+        ["平均换手", formatPct(metrics.avgTurnover), "已扣成本和滑点", -metrics.avgTurnover]
+      ];
+
+      $("kpis").innerHTML = items.map(([label, value, sub, tone]) => {
+        const cls = tone >= 0 ? "positive" : "negative";
+        return `<div class="kpi"><small>${label}</small><strong class="${cls}">${value}</strong><span>${sub}</span></div>`;
+      }).join("");
+    }
+
+    function renderTable(containerId, headers, rows) {
+      if (!rows.length) {
+        $(containerId).innerHTML = `<div class="empty">暂无数据</div>`;
+        return;
+      }
+      const head = headers.map((header) => `<th>${header.label}</th>`).join("");
+      const body = rows.map((row) => {
+        return `<tr>${headers.map((header) => `<td>${header.render(row)}</td>`).join("")}</tr>`;
+      }).join("");
+      $(containerId).innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function renderSignals(result) {
+      $("signalDate").textContent = result.latestDate || "等待运行";
+      const labels = { buy: "候选", watch: "观察", avoid: "回避" };
+      const rows = result.latestScores.slice(0, Math.max(20, result.params.topK + 8));
+      renderTable("signalTable", [
+        { label: "排名", render: (row) => row.rank },
+        { label: "标的", render: (row) => row.symbol },
+        { label: "动作", render: (row) => `<span class="tag ${row.action}">${labels[row.action]}</span>` },
+        { label: "AI分", render: (row) => formatScore(row.score) },
+        { label: "因子分", render: (row) => formatScore(row.factorScore) },
+        { label: "预测", render: (row) => formatPct(row.aiPred, 2) },
+        { label: "强因子", render: (row) => topFactorText(row) },
+        { label: "60日动量", render: (row) => formatPct(row.features.mom60, 1) },
+        { label: "年化波动", render: (row) => formatPct(row.vol20, 1) },
+        { label: "理由", render: (row) => row.reason }
+      ], rows);
+    }
+
+    function renderFactorBreakdown(result) {
+      $("factorDate").textContent = result.latestDate ? `样本日期：${result.latestDate}` : "等待运行";
+      const rows = (result.latestScores || []).slice(0, Math.max(result.params.topK, 8));
+      renderTable("factorBreakdownTable", [
+        { label: "排名", render: (row) => row.rank },
+        { label: "标的", render: (row) => row.symbol },
+        { label: "总分", render: (row) => formatScore(row.score) },
+        { label: "AI学习分", render: (row) => row.modelUsed ? formatScore(row.modelScore) : "未启用" },
+        { label: "因子合成分", render: (row) => formatScore(row.factorScore) },
+        { label: "主要贡献", render: (row) => topFactorText(row, 4) },
+        { label: "拖累项", render: (row) => {
+          if (!row.factorScores || !row.factorWeights) return "-";
+          const items = featureNames.map((key) => ({
+            key,
+            contribution: (row.factorScores[key] || 0) * (row.factorWeights[key] || 0)
+          })).sort((a, b) => a.contribution - b.contribution).slice(0, 2);
+          return `<span class="factor-tags">${items.map((item) => {
+            return `<span class="factor-chip"><strong>${factorLabel(item.key)}</strong>${item.contribution.toFixed(2)}</span>`;
+          }).join("")}</span>`;
+        } }
+      ], rows);
+    }
+
+    function renderFactorLibrary(result) {
+      const params = result?.params || getParams();
+      const weights = getFactorWeights(params);
+      const preset = factorPresets[params.factorPreset] || factorPresets.alpha13;
+      $("factorSummary").innerHTML = [
+        ["当前组合", preset.label],
+        ["AI融合", `${Math.round(params.modelBlend * 100)}%`],
+        ["风格模式", $("mode").selectedOptions[0]?.textContent || "AI均衡"],
+        ["因子数", `${factorDefinitions.length}个`]
+      ].map(([label, value]) => `<span class="factor-pill"><strong>${label}</strong>${value}</span>`).join("");
+
+      renderTable("factorLibraryTable", [
+        { label: "因子", render: (row) => row.label },
+        { label: "权重", render: (row) => formatPct(weights[row.key] || 0, 1) },
+        { label: "数据", render: (row) => row.source },
+        { label: "用途", render: (row) => row.text }
+      ], factorDefinitions);
+    }
+
+    function renderTrades(result) {
+      renderTable("tradeTable", [
+        { label: "日期", render: (row) => row.date },
+        { label: "仓位", render: (row) => formatPct(row.exposure, 0) },
+        { label: "换手", render: (row) => formatPct(row.turnover, 0) },
+        { label: "市场状态", render: (row) => formatScore(row.regime) },
+        { label: "持仓", render: (row) => row.holdings || "-" }
+      ], result.trades.slice(-18).reverse());
+    }
+
+    function drawChart(result) {
+      const canvas = $("equityChart");
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(640, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(300, Math.floor(rect.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const width = canvas.width / ratio;
+      const height = canvas.height / ratio;
+      ctx.clearRect(0, 0, width, height);
+
+      const daily = result.daily;
+      if (!daily.length) {
+        ctx.fillStyle = "#666a60";
+        ctx.fillText("运行回测后显示净值曲线", 24, 30);
+        return;
+      }
+
+      const pad = { left: 58, right: 18, top: 18, bottom: 38 };
+      const values = daily.flatMap((row) => [row.equity, row.benchmark]);
+      const minValue = Math.min(...values) * 0.97;
+      const maxValue = Math.max(...values) * 1.03;
+      const x = (index) => pad.left + (width - pad.left - pad.right) * index / Math.max(daily.length - 1, 1);
+      const y = (value) => pad.top + (height - pad.top - pad.bottom) * (1 - (value - minValue) / Math.max(maxValue - minValue, 1e-6));
+
+      ctx.strokeStyle = "#d9ddd3";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#666a60";
+      ctx.font = "12px Microsoft YaHei, Arial";
+      for (let i = 0; i <= 4; i += 1) {
+        const value = minValue + (maxValue - minValue) * i / 4;
+        const yy = y(value);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yy);
+        ctx.lineTo(width - pad.right, yy);
+        ctx.stroke();
+        ctx.fillText(value.toFixed(2), 10, yy + 4);
+      }
+
+      function line(key, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        daily.forEach((row, index) => {
+          const xx = x(index);
+          const yy = y(row[key]);
+          if (index === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+      }
+
+      line("benchmark", "#c84b31");
+      line("equity", "#087a5b");
+
+      ctx.fillStyle = "#171717";
+      ctx.fillText(daily[0].date, pad.left, height - 12);
+      ctx.textAlign = "right";
+      ctx.fillText(daily[daily.length - 1].date, width - pad.right, height - 12);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#087a5b";
+      ctx.fillText("策略", width - 150, 26);
+      ctx.fillStyle = "#c84b31";
+      ctx.fillText("等权基准", width - 100, 26);
+    }
+
+    function renderAll(result) {
+      renderKPIs(result);
+      renderSignals(result);
+      renderTrades(result);
+      renderFactorBreakdown(result);
+      renderFactorLibrary(result);
+      drawChart(result);
+      $("signalsBtn").disabled = false;
+      $("equityBtn").disabled = false;
+      $("jsonBtn").disabled = false;
+    }
+
+    function download(filename, content, type = "text/plain") {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function toCSV(rows, headers) {
+      const escape = (value) => {
+        const text = String(value ?? "");
+        return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      };
+      return [
+        headers.map((item) => item.label).join(","),
+        ...rows.map((row) => headers.map((item) => escape(item.value(row))).join(","))
+      ].join("\n");
+    }
+
+    function runOfflineFallback(error) {
+      state.rows = generateSampleRows();
+      state.fileName = "离线示例行情";
+      const result = runBacktest(state.rows, getParams());
+      state.result = result;
+      renderAll(result);
+      $("dataStatus").innerHTML = `<strong>已用离线示例打开：</strong>实时行情暂时不可用：${error.message}`;
+      $("liveStatus").textContent = "东方财富行情暂时不可用；页面已切到离线示例，稍后刷新即可重试。";
+    }
+
+    async function autoLoadRealBacktest() {
+      $("runBtn").disabled = true;
+      $("runBtn").textContent = "正在加载真实行情...";
+      try {
+        const liveRows = state.liveRows.length ? state.liveRows : await loadLiveQuotes();
+        const universeSize = clamp(Math.max(Number($("topK").value) * 5, 18), 12, 32);
+        const universe = scoreLiveUniverse(liveRows).slice(0, universeSize);
+        if (universe.length < 8) throw new Error("可用实时候选不足，稍后再试或检查网络。");
+
+        const historyRows = await fetchHistoryUniverse(universe);
+        const symbolCount = new Set(historyRows.map((row) => row.symbol)).size;
+        if (historyRows.length < 1200 || symbolCount < 8) {
+          throw new Error("真实历史K线不足，行情接口可能暂时不可用。");
+        }
+
+        state.rows = historyRows;
+        state.fileName = `真实行情自动回测（${symbolCount}只候选）`;
+        renderStatus();
+        const result = runBacktest(state.rows, getParams());
+        state.result = result;
+        renderAll(result);
+        $("dataStatus").innerHTML = `<strong>${state.fileName}</strong>：已自动加载 ${symbolCount} 只股票历史K线并完成AI回测。`;
+      } catch (error) {
+        runOfflineFallback(error);
+      } finally {
+        $("runBtn").disabled = false;
+        $("runBtn").textContent = "自动真实回测";
+      }
+    }
+
+    function runCurrentBacktest() {
+      if (!state.rows.length) {
+        autoLoadRealBacktest();
+        return;
+      }
+      try {
+        const result = runBacktest(state.rows, getParams());
+        state.result = result;
+        renderAll(result);
+      } catch (error) {
+        $("dataStatus").innerHTML = `<strong>运行失败：</strong>${error.message}`;
+      }
+    }
+
+    $("sampleBtn").addEventListener("click", () => {
+      state.rows = generateSampleRows();
+      state.fileName = "示例行情";
+      state.result = null;
+      renderStatus();
+      runCurrentBacktest();
+    });
+
+    $("runBtn").addEventListener("click", autoLoadRealBacktest);
+
+    $("fileInput").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const rawRows = parseCSV(text);
+      state.rows = normalizeRows(rawRows);
+      state.fileName = file.name;
+      state.result = null;
+      renderStatus();
+      runCurrentBacktest();
+    });
+
+    [
+      "mode", "factorPreset", "topK", "trainWindow", "rebalanceDays", "targetVol",
+      "maxDrawdown", "costBps", "slippageBps", "minScore", "rankBuffer", "ridge", "modelBlend"
+    ].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        renderFactorLibrary(state.result);
+        if (state.liveRows.length) {
+          state.dailyPicks = recommendDailyPicks(state.liveRows);
+          renderLivePicks();
+          renderMarketSummary(state.liveRows);
+        }
+        if (state.rows.length) runCurrentBacktest();
+      });
+    });
+
+    $("liveBtn").addEventListener("click", loadLiveQuotes);
+
+    $("autoLiveBtn").addEventListener("click", () => {
+      if (state.liveTimer) {
+        window.clearInterval(state.liveTimer);
+        state.liveTimer = null;
+        $("autoLiveBtn").textContent = "开启60秒自动刷新";
+        return;
+      }
+      loadLiveQuotes();
+      state.liveTimer = window.setInterval(loadLiveQuotes, 60000);
+      $("autoLiveBtn").textContent = "关闭自动刷新";
+    });
+
+    $("dailyCsvBtn").addEventListener("click", () => {
+      if (!state.dailyPicks.length) return;
+      const stamp = new Date().toISOString().slice(0, 10);
+      const csv = toCSV(state.dailyPicks, [
+        { label: "date", value: () => stamp },
+        { label: "rank", value: (row) => row.rank },
+        { label: "code", value: (row) => row.code },
+        { label: "name", value: (row) => row.name },
+        { label: "price", value: (row) => row.price },
+        { label: "pct", value: (row) => row.pct },
+        { label: "score", value: (row) => row.score },
+        { label: "factor_score", value: (row) => row.factorScore },
+        { label: "amount", value: (row) => row.amount },
+        { label: "volume_ratio", value: (row) => row.volumeRatio },
+        { label: "top_factors", value: (row) => topFactorPlain(row) },
+        { label: "buy_point", value: (row) => row.buyText },
+        { label: "sell_point", value: (row) => row.sellText },
+        { label: "reason", value: (row) => row.reason }
+      ]);
+      download(`daily_ai_picks_${stamp}.csv`, csv, "text/csv;charset=utf-8");
+    });
+
+    $("signalsBtn").addEventListener("click", () => {
+      if (!state.result) return;
+      const csv = toCSV(state.result.latestScores, [
+        { label: "date", value: () => state.result.latestDate },
+        { label: "rank", value: (row) => row.rank },
+        { label: "symbol", value: (row) => row.symbol },
+        { label: "action", value: (row) => row.action },
+        { label: "score", value: (row) => row.score },
+        { label: "factor_score", value: (row) => row.factorScore },
+        { label: "model_score", value: (row) => row.modelScore },
+        { label: "ai_pred", value: (row) => row.aiPred },
+        { label: "close", value: (row) => row.close },
+        { label: "top_factors", value: (row) => topFactorPlain(row) },
+        { label: "reason", value: (row) => row.reason }
+      ]);
+      download(`ai_signals_${state.result.latestDate}.csv`, csv, "text/csv;charset=utf-8");
+    });
+
+    $("equityBtn").addEventListener("click", () => {
+      if (!state.result) return;
+      const csv = toCSV(state.result.daily, [
+        { label: "date", value: (row) => row.date },
+        { label: "equity", value: (row) => row.equity },
+        { label: "benchmark", value: (row) => row.benchmark },
+        { label: "return", value: (row) => row.return },
+        { label: "turnover", value: (row) => row.turnover },
+        { label: "exposure", value: (row) => row.exposure },
+        { label: "regime", value: (row) => row.regime }
+      ]);
+      download(`ai_equity_${state.result.latestDate}.csv`, csv, "text/csv;charset=utf-8");
+    });
+
+    $("jsonBtn").addEventListener("click", () => {
+      if (!state.result) return;
+      const payload = {
+        createdAt: new Date().toISOString(),
+        latestDate: state.result.latestDate,
+        params: state.result.params,
+        factorWeights: state.result.factorWeights,
+        metrics: state.result.metrics,
+        symbols: state.result.symbols,
+        latestScores: state.result.latestScores.map((row) => ({
+          symbol: row.symbol,
+          rank: row.rank,
+          action: row.action,
+          score: row.score,
+          factorScore: row.factorScore,
+          modelScore: row.modelScore,
+          aiPred: row.aiPred,
+          close: row.close,
+          topFactors: topFactorPlain(row),
+          reason: row.reason
+        }))
+      };
+      download(`ai_quant_report_${state.result.latestDate}.json`, JSON.stringify(payload, null, 2), "application/json");
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.result) drawChart(state.result);
+    });
+
+    renderStatus();
+    renderFactorLibrary(null);
+    renderMarketSummary([]);
+    loadLiveQuotes();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script></body>
+</html>
+
